@@ -1,0 +1,9 @@
+[package]
+name = "ribbitphysics"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+glam = "0.34.3"
+wgpu = "31.0.1"
+winit = "0.30.13"
