@@ -6,6 +6,11 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
 
+use std::thread;
+use std::time::{Duration, Instant};
+
+const FIXED_DT: f64 = 1.0 / 60.0;
+
 #[derive(Default)]
 pub struct App {
     window: Option<Window>,

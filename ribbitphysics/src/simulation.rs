@@ -1,6 +1,4 @@
 use crate::math::Vec2d;
-use std::thread;
-use std::time::{Duration, Instant};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ExecutionState {
@@ -10,7 +8,7 @@ pub enum ExecutionState {
     Error(String),
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Particle {
     position: Vec2d,
     velocity: Vec2d,
@@ -18,45 +16,73 @@ pub struct Particle {
     pub mass: f64,
 }
 
+impl Particle {
+    pub fn new(position: Vec2d, velocity: Vec2d, acceleration: Vec2d, mass: f64) -> Self {
+        Self {
+            position,
+            velocity,
+            acceleration,
+            mass,
+        }
+    }
+    pub fn update(&mut self, dt: f64) {
+        self.position += self.velocity * dt + self.acceleration * 0.5 * dt.powi(2);
+        self.velocity += self.acceleration * dt;
+    }
+    pub fn position(&self) -> Vec2d {
+        self.position
+    }
+}
+
 pub struct Simulation {
     exec_state: ExecutionState,
+    particles: Vec<Particle>,
 }
 
 impl Default for Simulation {
     fn default() -> Self {
         Self {
             exec_state: ExecutionState::Paused,
+            particles: vec![],
         }
     }
 }
 
 impl Simulation {
     pub fn toggle_pause(&mut self) {
-        if self.exec_state == ExecutionState::Paused {
-            self.exec_state = ExecutionState::Running;
-            println!("running");
-        } else {
-            self.exec_state = ExecutionState::Paused;
-            println!("paused");
-        }
-    }
-    pub fn update(p: &mut Particle, dt: f64) {
-        p.position += p.velocity * dt + p.acceleration * 0.5 * dt.powi(2);
-        p.velocity += p.acceleration * dt;
-    }
-    pub fn run(&mut self, p: &mut Particle) {
-        let step = Duration::from_millis(30);
-        let dt = step.as_secs_f64();
-        let mut last = Instant::now();
-        while self.exec_state == ExecutionState::Running {
-            let now = Instant::now();
-            if let Some(elapsed) = now.checked_duration_since(last) {
-                if elapsed >= step {
-                    Self::update(p, dt);
-                    last = now;
-                }
+        match self.exec_state {
+            ExecutionState::Paused => {
+                self.exec_state = ExecutionState::Running;
+                println!("running");
             }
-            thread::sleep(Duration::from_millis(5));
+            ExecutionState::Running => {
+                self.exec_state = ExecutionState::Paused;
+                println!("paused");
+            }
+            _ => {}
         }
     }
+    pub fn add_particle(&mut self, particle: Particle) {
+        self.particles.push(particle);
+    }
+    pub fn updates(&mut self, dt: f64) {
+        for particle in &mut self.particles {
+            particle.update(dt);
+        }
+    }
+    // pub fn run(&mut self, p: &mut Particle) {
+    //     let step = Duration::from_millis(30);
+    //     let dt = step.as_secs_f64();
+    //     let mut last = Instant::now();
+    //     while self.exec_state == ExecutionState::Running {
+    //         let now = Instant::now();
+    //         if let Some(elapsed) = now.checked_duration_since(last) {
+    //             if elapsed >= step {
+    //                 Self::update(p, dt);
+    //                 last = now;
+    //             }
+    //         }
+    //         thread::sleep(Duration::from_millis(5));
+    //     }
+    // }
 }
