@@ -49,6 +49,12 @@ impl Default for Simulation {
 }
 
 impl Simulation {
+    pub fn is_running(&self)-> bool{
+        if self.exec_state == ExecutionState::Running{
+            return true;
+        }
+        false
+    }
     pub fn toggle_pause(&mut self) {
         match self.exec_state {
             ExecutionState::Paused => {
@@ -65,7 +71,12 @@ impl Simulation {
     pub fn add_particle(&mut self, particle: Particle) {
         self.particles.push(particle);
     }
-    pub fn updates(&mut self, dt: f64) {
+
+    pub fn particles(&self) -> &[Particle] {
+        &self.particles
+    }
+
+    pub fn update(&mut self, dt: f64) {
         for particle in &mut self.particles {
             particle.update(dt);
         }
