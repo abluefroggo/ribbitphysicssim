@@ -25,7 +25,7 @@ i guess i covered this earlier, i am a sucker for a good table tho
 | `W` | increase vy (short for vertical velocity) |
 | `S` | decrease vy (short for vertical velocity) |
 | `Esc` | exit |
-| `Close button` | what do you think |
+| `Close button` | what do you think XP |
 ## Screenshots
 <img src="demo.png" width="400"/>
     
