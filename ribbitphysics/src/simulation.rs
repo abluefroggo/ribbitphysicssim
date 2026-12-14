@@ -32,11 +32,19 @@ impl Particle {
     pub fn position(&self) -> Vec2d {
         self.position
     }
+
+    pub fn velocity(&self) -> Vec2d {
+        self.velocity
+    }
+    pub fn acceleration(&self) -> Vec2d {
+        self.acceleration
+    }
 }
 
 pub struct Simulation {
     exec_state: ExecutionState,
     particles: Vec<Particle>,
+    particles_init: Vec<Particle>,
 }
 
 impl Default for Simulation {
@@ -44,13 +52,14 @@ impl Default for Simulation {
         Self {
             exec_state: ExecutionState::Paused,
             particles: vec![],
+            particles_init: vec![],
         }
     }
 }
 
 impl Simulation {
-    pub fn is_running(&self)-> bool{
-        if self.exec_state == ExecutionState::Running{
+    pub fn is_running(&self) -> bool {
+        if self.exec_state == ExecutionState::Running {
             return true;
         }
         false
@@ -70,6 +79,7 @@ impl Simulation {
     }
     pub fn add_particle(&mut self, particle: Particle) {
         self.particles.push(particle);
+        self.particles_init.push(particle);
     }
 
     pub fn particles(&self) -> &[Particle] {
@@ -80,6 +90,10 @@ impl Simulation {
         for particle in &mut self.particles {
             particle.update(dt);
         }
+    }
+
+    pub fn reset(&mut self) {
+        self.particles = self.particles_init.clone();
     }
     // pub fn run(&mut self, p: &mut Particle) {
     //     let step = Duration::from_millis(30);

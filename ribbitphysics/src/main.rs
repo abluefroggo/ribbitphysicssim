@@ -1,5 +1,6 @@
 mod app;
 mod math;
+mod render;
 mod simulation;
 
 use app::App;
@@ -17,8 +18,8 @@ fn main() {
     let mut app = app::App::default();
     app.sim.add_particle(Particle::new(
         Vec2d::new(0.0, 0.0),
-        Vec2d::new(1.0, 0.0),
-        Vec2d::zero(),
+        Vec2d::new(0.0, 0.0),
+        Vec2d::new(0.0, -9.8),
         1.0,
     ));
     event_loop.run_app(&mut app).unwrap();
