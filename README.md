@@ -35,7 +35,7 @@ you can download or build from source
 - build from source
 
 ok so to build from source
-u need [Rust](https://www.rust-ang.org/tools/install), cargo, a gpu and graphics drivers compativle with wgpu
+u need [Rust](https://www.rust-ang.org/tools/install), cargo, a gpu and graphics drivers compatible with wgpu
 
 ok so u
 1. clone the repository:
