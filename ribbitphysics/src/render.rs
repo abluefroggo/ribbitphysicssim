@@ -4,6 +4,11 @@ use std::sync::Arc;
 use wgpu::*;
 use winit::window::Window;
 
+use glyphon::{
+    Attrs, Buffer, Cache, Color, Family, FontSystem, Metrics, Resolution, Shaping, SwashCache,
+    TextArea, TextAtlas, TextBounds, TextRenderer, Viewport,
+};
+
 pub struct Renderer {
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
@@ -12,6 +17,13 @@ pub struct Renderer {
     pipeline: wgpu::RenderPipeline,
     uniform_buffer: wgpu::Buffer,
     bind_group: wgpu::BindGroup,
+
+    font_system: FontSystem,
+    swash_cache: SwashCache,
+    atlas: TextAtlas,
+    text_renderer: TextRenderer,
+    viewport: Viewport,
+    text_buffer: Buffer,
 }
 
 impl Renderer {
@@ -103,6 +115,33 @@ impl Renderer {
             multiview_mask: None,
             cache: None,
         });
+
+        let mut font_system = FontSystem::new();
+        let swash_cache = SwashCache::new();
+        let cache = Cache::new(&device);
+        let mut atlas = TextAtlas::new(&device, &queue, &cache, config.format);
+        let text_renderer =
+            TextRenderer::new(&mut atlas, &device, wgpu::MultisampleState::default(), None);
+        let mut viewport = Viewport::new(&device, &cache);
+        viewport.update(
+            &queue,
+            Resolution {
+                width: size.width,
+                height: size.height,
+            },
+        );
+        let mut text_buffer = Buffer::new(&mut font_system, Metrics::new(24.0, 30.0));
+        text_buffer.set_size(Some(size.width as f32), Some(size.height as f32));
+
+        text_buffer.set_text(
+            "Hello World",
+            &Attrs::new().family(Family::SansSerif),
+            Shaping::Advanced,
+            None,
+        );
+
+        text_buffer.shape_until_scroll(&mut font_system, false);
+
         Self {
             surface,
             device,
@@ -111,6 +150,12 @@ impl Renderer {
             pipeline,
             uniform_buffer,
             bind_group,
+            font_system,
+            swash_cache,
+            atlas,
+            text_renderer,
+            viewport,
+            text_buffer,
         }
     }
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -121,6 +166,11 @@ impl Renderer {
         self.config.width = width;
         self.config.height = height;
         self.surface.configure(&self.device, &self.config);
+
+        self.viewport
+            .update(&self.queue, Resolution { width, height });
+        self.text_buffer
+            .set_size(Some(width as f32), Some(height as f32));
     }
     pub fn render(&mut self, particle: &Particle) {
         let pos = particle.position();
@@ -128,6 +178,17 @@ impl Renderer {
 
         self.queue
             .write_buffer(&self.uniform_buffer, 0, bytemuck::cast_slice(&position));
+        let label = particle.todisp()
+            + "\npress space to pause, r to reset, w to add initial velocity and s to subtract";
+        self.text_buffer.set_text(
+            &label,
+            &Attrs::new().family(Family::SansSerif),
+            Shaping::Advanced,
+            None,
+        );
+
+        self.text_buffer
+            .shape_until_scroll(&mut self.font_system, false);
 
         let output = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(output) => output,
@@ -151,6 +212,32 @@ impl Renderer {
         let view = output
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
+        let text_area = TextArea {
+            buffer: &self.text_buffer,
+            left: 16.0,
+            top: 16.0,
+            scale: 1.0,
+            bounds: TextBounds {
+                left: 0,
+                top: 0,
+                right: self.config.width as i32,
+                bottom: self.config.height as i32,
+            },
+            default_color: Color::rgb(20, 20, 20),
+            custom_glyphs: &[],
+        };
+
+        self.text_renderer
+            .prepare(
+                &self.device,
+                &self.queue,
+                &mut self.font_system,
+                &mut self.atlas,
+                &self.viewport,
+                [text_area],
+                &mut self.swash_cache,
+            )
+            .unwrap();
 
         let mut encoder = self
             .device
@@ -179,6 +266,10 @@ impl Renderer {
             render_pass.set_pipeline(&self.pipeline);
             render_pass.set_bind_group(0, &self.bind_group, &[]);
             render_pass.draw(0..6, 0..1);
+
+            self.text_renderer
+                .render(&self.atlas, &self.viewport, &mut render_pass)
+                .unwrap();
         }
         self.queue.submit([encoder.finish()]);
 

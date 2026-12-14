@@ -111,6 +111,21 @@ impl ApplicationHandler for App {
                             self.sim.reset();
                             self.last_update = Instant::now();
                             self.accumulator = Duration::ZERO;
+                            if let Some(window) = &self.window {
+                                window.request_redraw();
+                            }
+                        }
+                        PhysicalKey::Code(KeyCode::KeyW) => {
+                            self.sim.particles[0].velocity.y += 1.0;
+                            if let Some(window) = &self.window {
+                                window.request_redraw();
+                            }
+                        }
+                        PhysicalKey::Code(KeyCode::KeyS) => {
+                            self.sim.particles[0].velocity.y -= 1.0;
+                            if let Some(window) = &self.window {
+                                window.request_redraw();
+                            }
                         }
                         _ => {}
                     }

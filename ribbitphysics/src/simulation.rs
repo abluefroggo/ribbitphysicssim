@@ -11,7 +11,7 @@ pub enum ExecutionState {
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Particle {
     position: Vec2d,
-    velocity: Vec2d,
+    pub velocity: Vec2d,
     acceleration: Vec2d,
     pub mass: f64,
 }
@@ -28,6 +28,9 @@ impl Particle {
     pub fn update(&mut self, dt: f64) {
         self.position += self.velocity * dt + self.acceleration * 0.5 * dt.powi(2);
         self.velocity += self.acceleration * dt;
+        if self.position.y < -25.0 {
+            self.position.y = 10.0;
+        }
     }
     pub fn position(&self) -> Vec2d {
         self.position
@@ -39,11 +42,23 @@ impl Particle {
     pub fn acceleration(&self) -> Vec2d {
         self.acceleration
     }
+
+    pub fn todisp(&self) -> String {
+        format!(
+            "x: {:.2} y: {:.2} \nvx: {:.2} vy: {:.2} \nax: {:.2} ay{:.2}",
+            self.position.x,
+            self.position.y,
+            self.velocity.x,
+            self.velocity.y,
+            self.acceleration.x,
+            self.acceleration.y,
+        )
+    }
 }
 
 pub struct Simulation {
     exec_state: ExecutionState,
-    particles: Vec<Particle>,
+    pub particles: Vec<Particle>,
     particles_init: Vec<Particle>,
 }
 

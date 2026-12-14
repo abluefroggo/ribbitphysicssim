@@ -2,4 +2,10 @@
 - [x] get an actual display working lmao (why did i choose wgpu)
 - [ ] free fall
 - [ ] make the finished readme
-
+- [ ] multiple particles
+- [ ] mouse click -> particle spawning
+- [ ] coordinate grid and axes
+- [ ] adjustable gravity and acceleration
+- [ ] velocity and acceleration vector visuals would be pretty
+- [ ] trajectory visualizaiton like a trail or smth
+- [ ] particle collision detection, inertia, etc
